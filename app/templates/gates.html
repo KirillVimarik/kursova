@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Інфраструктура{% endblock %}
+{% block body %}
+<h1>Гейти та злітно-посадкові смуги</h1>
+
+<div class="two-col">
+  <section>
+    <h2>Гейти</h2>
+    <div class="grid-gates">
+      {% for g in gates %}
+      <div class="gate g-{{ g.status }}">
+        <div class="gate-id">{{ g.terminal }}-{{ g.number }}</div>
+        <div class="gate-status">{{ g.status }}</div>
+        <form method="post" action="{{ url_for('gates.set_gate_status', gate_id=g.gate_id) }}">
+          <select name="status">
+            {% for s in ['free','occupied','closed'] %}
+              <option value="{{ s }}" {% if s==g.status %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+          <button class="btn sm">OK</button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section>
+    <h2>ЗПС</h2>
+    <table class="data">
+      <thead><tr><th>№</th><th>Довжина</th><th>Ширина</th><th>Покриття</th><th>Статус</th><th>Дія</th></tr></thead>
+      <tbody>
+        {% for r in runways %}
+        <tr>
+          <td>{{ r.designation }}</td>
+          <td>{{ r.length_m }} м</td>
+          <td>{{ r.width_m }} м</td>
+          <td>{{ r.surface }}</td>
+          <td><span class="badge s-{{ r.status }}">{{ r.status }}</span></td>
+          <td>
+            <form method="post" action="{{ url_for('gates.set_runway_status', runway_id=r.runway_id) }}" class="inline">
+              <select name="status">
+                {% for s in ['operational','maintenance','closed'] %}
+                  <option value="{{ s }}" {% if s==r.status %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+              </select>
+              <button class="btn sm">OK</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+{% endblock %}

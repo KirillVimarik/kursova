@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Екіпаж{% endblock %}
+{% block body %}
+<h1>Екіпажі</h1>
+<table class="data">
+  <thead><tr><th>Роль</th><th>ПІБ</th><th>Ліцензія</th><th>А/К</th></tr></thead>
+  <tbody>
+    {% for c in crew %}
+    <tr>
+      <td>{{ c.role }}</td>
+      <td>{{ c.first_name }} {{ c.last_name }}</td>
+      <td>{{ c.license_number }}</td>
+      <td>{{ c.airline_code }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

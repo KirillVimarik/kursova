@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Літаки{% endblock %}
+{% block body %}
+<h1>Повітряні судна</h1>
+<table class="data">
+  <thead>
+    <tr>
+      <th>Реєстрація</th><th>Модель</th><th>Виробник</th>
+      <th>А/К</th><th>Місць</th><th>Дальність, км</th><th>Рік</th>
+      <th>Статус</th><th>Дія</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for a in aircraft %}
+    <tr>
+      <td>{{ a.registration }}</td><td>{{ a.model }}</td><td>{{ a.manufacturer }}</td>
+      <td>{{ a.airline_code }}</td><td>{{ a.seats_total }}</td>
+      <td>{{ a.max_range_km }}</td><td>{{ a.year_built }}</td>
+      <td><span class="badge s-{{ a.status }}">{{ a.status }}</span></td>
+      <td>
+        <form method="post" action="{{ url_for('aircraft.set_status', aircraft_id=a.aircraft_id) }}" class="inline">
+          <select name="status">
+            {% for s in ['active','maintenance','grounded','retired'] %}
+              <option value="{{ s }}" {% if s==a.status %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+          <button class="btn sm">OK</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

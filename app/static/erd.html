@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>ER-діаграма airport_dispatch</title>
+<style>
+  body{margin:0;background:#fff;font-family:"Segoe UI",Arial,sans-serif;color:#111}
+  h1{text-align:center;margin:12px 0;font-size:20px}
+  svg{display:block;margin:0 auto}
+  .ent-title{fill:#2a5fa6}
+  .ent-title text{fill:#fff;font-weight:bold;font-size:12px}
+  .ent-body{fill:#f3f6fb;stroke:#2a5fa6;stroke-width:1}
+  .attr{font-size:10px;fill:#111}
+  .attr.pk{font-weight:bold;fill:#0d2c54}
+  .attr.fk{fill:#c05a00}
+  .rel{stroke:#555;stroke-width:1.2;fill:none;marker-end:url(#arr)}
+  .rel-label{font-size:9px;fill:#333}
+  .rel-label rect{fill:#fff;stroke:none}
+</style>
+</head>
+<body>
+<h1>Рисунок 3.1 — ER-діаграма БД «airport_dispatch»</h1>
+<svg id="erd" viewBox="0 0 1600 1000" width="1500" height="950">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#555"/>
+    </marker>
+  </defs>
+</svg>
+<script>
+const SVG = document.getElementById('erd');
+const NS = 'http://www.w3.org/2000/svg';
+
+const entities = {
+  airline:   {title:"AIRLINE",   attrs:["airline_id (PK)","name","iata_code","icao_code","country","founded_year"], x:40, y:40},
+  airport:   {title:"AIRPORT",   attrs:["airport_id (PK)","iata_code","icao_code","name","city","country","timezone"], x:1180, y:40},
+  aircraft:  {title:"AIRCRAFT",  attrs:["aircraft_id (PK)","registration","model","manufacturer","airline_id (FK)","seats_total","max_range_km","status"], x:40, y:290},
+  flight:    {title:"FLIGHT",    attrs:["flight_id (PK)","flight_number","aircraft_id (FK)","dep_airport_id (FK)","arr_airport_id (FK)","gate_id (FK)","runway_id (FK)","dispatcher_id (FK)","scheduled_departure","scheduled_arrival","status"], x:540, y:290},
+  gate:      {title:"GATE",      attrs:["gate_id (PK)","terminal","number","status"], x:1180, y:290},
+  runway:    {title:"RUNWAY",    attrs:["runway_id (PK)","designation","length_m","width_m","surface","status"], x:1180, y:490},
+  dispatcher:{title:"DISPATCHER",attrs:["dispatcher_id (PK)","first_name","last_name","license_number","specialization","shift","hired_at"], x:1180, y:700},
+  crew:      {title:"CREW",      attrs:["crew_id (PK)","first_name","last_name","role","license_number","airline_id (FK)"], x:40, y:700},
+  flight_crew:{title:"FLIGHT_CREW",attrs:["flight_id (PK,FK)","crew_id (PK,FK)"], x:540, y:770},
+  passenger: {title:"PASSENGER", attrs:["passenger_id (PK)","first_name","last_name","passport_no","birth_date","citizenship"], x:40, y:900},
+  booking:   {title:"BOOKING",   attrs:["booking_id (PK)","flight_id (FK)","passenger_id (FK)","seat","price","class","booked_at"], x:540, y:900},
+  weather:   {title:"WEATHER",   attrs:["weather_id (PK)","airport_id (FK)","observed_at","temp_c","wind_speed","visibility_m","conditions"], x:960, y:40},
+  dispatcher_log:{title:"DISPATCHER_LOG",attrs:["log_id (PK)","dispatcher_id (FK)","flight_id (FK)","action","notes","occurred_at"], x:960, y:900},
+};
+
+const W = 320, TH = 26, LH = 18, PAD = 8;
+const positions = {};
+
+function el(name, attrs = {}, text) {
+  const n = document.createElementNS(NS, name);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (text != null) n.textContent = text;
+  return n;
+}
+
+for (const key in entities) {
+  const e = entities[key];
+  const h = TH + e.attrs.length * LH + PAD;
+  positions[key] = {x: e.x, y: e.y, w: W, h: h};
+  // title bar
+  const titleBar = el('rect', {x: e.x, y: e.y, width: W, height: TH, rx: 4, ry: 4, fill: '#2a5fa6'});
+  SVG.appendChild(titleBar);
+  SVG.appendChild(el('text', {x: e.x + W/2, y: e.y + TH/2 + 4, 'text-anchor':'middle', fill:'#fff', 'font-weight':'bold', 'font-size':13}, e.title));
+  // body
+  const body = el('rect', {x: e.x, y: e.y + TH, width: W, height: h - TH, rx: 4, ry: 4, fill: '#f3f6fb', stroke: '#2a5fa6'});
+  SVG.appendChild(body);
+  e.attrs.forEach((a, i) => {
+    const isPK = /PK/.test(a);
+    const isFK = /FK/.test(a);
+    const cls = isPK ? 'attr pk' : (isFK ? 'attr fk' : 'attr');
+    SVG.appendChild(el('text', {x: e.x + 10, y: e.y + TH + 15 + i*LH, class: cls, 'font-weight': isPK?'bold':'normal', fill: isPK?'#0d2c54':(isFK?'#c05a00':'#111')}, a));
+  });
+}
+
+const rels = [
+  ['aircraft','airline','N:1'],
+  ['flight','aircraft','N:1'],
+  ['flight','airport','N:1 (dep/arr)'],
+  ['flight','gate','N:0..1'],
+  ['flight','runway','N:0..1'],
+  ['flight','dispatcher','N:0..1'],
+  ['crew','airline','N:1'],
+  ['flight_crew','flight','N:1'],
+  ['flight_crew','crew','N:1'],
+  ['booking','flight','N:1'],
+  ['booking','passenger','N:1'],
+  ['weather','airport','N:1'],
+  ['dispatcher_log','dispatcher','N:1'],
+  ['dispatcher_log','flight','N:0..1'],
+];
+
+function edge(p, side) {
+  if (side==='L') return [p.x, p.y + p.h/2];
+  if (side==='R') return [p.x + p.w, p.y + p.h/2];
+  if (side==='T') return [p.x + p.w/2, p.y];
+  if (side==='B') return [p.x + p.w/2, p.y + p.h];
+}
+
+rels.forEach(([s, d, lbl]) => {
+  const ps = positions[s], pd = positions[d];
+  const scx = ps.x + ps.w/2, scy = ps.y + ps.h/2;
+  const dcx = pd.x + pd.w/2, dcy = pd.y + pd.h/2;
+  let sSide, dSide;
+  if (dcx > scx + ps.w/2) { sSide='R'; dSide='L'; }
+  else if (dcx < scx - ps.w/2) { sSide='L'; dSide='R'; }
+  else if (dcy > scy) { sSide='B'; dSide='T'; }
+  else { sSide='T'; dSide='B'; }
+  const [x1, y1] = edge(ps, sSide);
+  const [x2, y2] = edge(pd, dSide);
+  const mx = (x1 + x2)/2, my = (y1 + y2)/2;
+  SVG.appendChild(el('path', {d: `M${x1},${y1} L${x2},${y2}`, class: 'rel'}));
+  const txt = el('text', {x: mx, y: my, 'text-anchor':'middle', 'font-size':11, fill:'#333'}, lbl);
+  const bgRect = el('rect', {x: mx-32, y: my-9, width:64, height:14, fill:'#fff', 'fill-opacity':0.85});
+  SVG.appendChild(bgRect);
+  SVG.appendChild(txt);
+});
+</script>
+</body></html>

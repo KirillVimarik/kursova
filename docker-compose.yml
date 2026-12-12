@@ -1,0 +1,44 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: airport_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root_pass
+      MYSQL_DATABASE: airport_dispatch
+      MYSQL_USER: app
+      MYSQL_PASSWORD: app_pass
+      TZ: Europe/Kyiv
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root",
+             "-proot_pass"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    container_name: airport_app
+    restart: unless-stopped
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: app
+      DB_PASS: app_pass
+      DB_NAME: airport_dispatch
+      FLASK_DEBUG: "1"
+    ports:
+      - "8080:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./app:/code/app
+
+volumes:
+  mysql_data:

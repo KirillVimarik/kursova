@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Рейс {{ flight.flight_number }}{% endblock %}
+{% block body %}
+<a href="{{ url_for('flights.index') }}">← до списку</a>
+<h1>Рейс {{ flight.flight_number }}
+  <span class="badge s-{{ flight.status }}">{{ flight.status }}</span>
+</h1>
+<section class="card">
+  <p><b>А/К:</b> {{ flight.airline }} &nbsp; <b>Борт:</b> {{ flight.aircraft }}</p>
+  <p><b>Маршрут:</b> {{ flight.from_code }} → {{ flight.to_code }}</p>
+  <p><b>Виліт (плановий):</b> {{ flight.scheduled_departure }}</p>
+  <p><b>Приліт (плановий):</b> {{ flight.scheduled_arrival }}</p>
+  <p><b>Гейт:</b> {{ flight.gate or '—' }} &nbsp; <b>ЗПС:</b> {{ flight.runway or '—' }}</p>
+  <p><b>Диспетчер:</b> {{ flight.dispatcher or '—' }}</p>
+</section>
+
+<h2>Екіпаж</h2>
+<table class="data">
+  <thead><tr><th>Роль</th><th>Ім'я</th><th>Ліцензія</th></tr></thead>
+  <tbody>
+    {% for c in crew %}
+    <tr><td>{{ c.role }}</td><td>{{ c.first_name }} {{ c.last_name }}</td><td>{{ c.license_number }}</td></tr>
+    {% else %}<tr><td colspan="3" class="empty">Екіпаж не призначено</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>Пасажири</h2>
+<table class="data">
+  <thead><tr><th>Місце</th><th>Клас</th><th>ПІБ</th><th>Паспорт</th><th>Ціна</th></tr></thead>
+  <tbody>
+    {% for p in passengers %}
+    <tr>
+      <td>{{ p.seat }}</td><td>{{ p.class }}</td>
+      <td>{{ p.first_name }} {{ p.last_name }}</td>
+      <td>{{ p.passport_no }}</td>
+      <td>{{ '%.2f'|format(p.price) }}</td>
+    </tr>
+    {% else %}<tr><td colspan="5" class="empty">Бронювань немає</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Звіти{% endblock %}
+{% block body %}
+<h1>Звіти</h1>
+
+<section class="card">
+  <h2>Рейси за статусом</h2>
+  <table class="data">
+    <thead><tr><th>Статус</th><th>К-сть</th></tr></thead>
+    <tbody>
+      {% for r in by_status %}<tr><td>{{ r.status }}</td><td>{{ r.cnt }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <h2>Рейси за авіакомпанією</h2>
+  <table class="data">
+    <thead><tr><th>Авіакомпанія</th><th>Рейсів</th></tr></thead>
+    <tbody>
+      {% for r in by_airline %}<tr><td>{{ r.airline }}</td><td>{{ r.flights }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <h2>Завантаженість рейсів</h2>
+  <table class="data">
+    <thead><tr><th>Рейс</th><th>Маршрут</th><th>Пас.</th><th>Місць</th><th>Заповнення, %</th></tr></thead>
+    <tbody>
+      {% for r in passenger_load %}
+      <tr>
+        <td>{{ r.flight_number }}</td>
+        <td>{{ r.from_code }} → {{ r.to_code }}</td>
+        <td>{{ r.pax }}</td>
+        <td>{{ r.seats_total }}</td>
+        <td>
+          <div class="bar"><span style="width: {{ r.load_pct }}%"></span></div>
+          {{ r.load_pct }} %
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <h2>Навантаження диспетчерів</h2>
+  <table class="data">
+    <thead><tr><th>Диспетчер</th><th>Зміна</th><th>Рейсів</th></tr></thead>
+    <tbody>
+      {% for r in dispatcher_load %}
+      <tr><td>{{ r.dispatcher }}</td><td>{{ r.shift }}</td><td>{{ r.flights }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Новий рейс{% endblock %}
+{% block body %}
+<h1>Створення рейсу</h1>
+<form method="post" action="{{ url_for('flights.create') }}" class="form-grid">
+  <label>№ рейсу<input name="flight_number" required maxlength="10"></label>
+  <label>Статус
+    <select name="status">
+      {% for s in ['scheduled','boarding','departed','in_air','landed','cancelled','delayed'] %}
+        <option value="{{ s }}">{{ s }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Повітряне судно
+    <select name="aircraft_id" required>
+      {% for a in aircraft %}<option value="{{ a.aircraft_id }}">{{ a.registration }} · {{ a.model }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Диспетчер
+    <select name="dispatcher_id">
+      <option value="">—</option>
+      {% for d in dispatchers %}<option value="{{ d.dispatcher_id }}">{{ d.first_name }} {{ d.last_name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Аеропорт вильоту
+    <select name="departure_airport_id" required>
+      {% for ap in airports %}<option value="{{ ap.airport_id }}">{{ ap.iata_code }} · {{ ap.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Аеропорт прильоту
+    <select name="arrival_airport_id" required>
+      {% for ap in airports %}<option value="{{ ap.airport_id }}">{{ ap.iata_code }} · {{ ap.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Виліт (запланований)<input type="datetime-local" name="scheduled_departure" required></label>
+  <label>Приліт (запланований)<input type="datetime-local" name="scheduled_arrival" required></label>
+  <label>Гейт
+    <select name="gate_id">
+      <option value="">—</option>
+      {% for g in gates %}<option value="{{ g.gate_id }}">{{ g.terminal }}-{{ g.number }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>ЗПС
+    <select name="runway_id">
+      <option value="">—</option>
+      {% for r in runways %}<option value="{{ r.runway_id }}">{{ r.designation }}</option>{% endfor %}
+    </select>
+  </label>
+  <div class="full"><button class="btn primary" type="submit">Створити</button></div>
+</form>
+{% endblock %}

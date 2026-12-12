@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Рейси{% endblock %}
+{% block body %}
+<div class="row-head">
+  <h1>Рейси</h1>
+  <a class="btn primary" href="{{ url_for('flights.new') }}">+ Новий рейс</a>
+</div>
+
+<form class="filters" method="get">
+  <input type="search" name="q" placeholder="№ рейсу…" value="{{ q }}">
+  <select name="status">
+    <option value="">— усі статуси —</option>
+    {% for s in ['scheduled','boarding','departed','in_air','landed','cancelled','delayed'] %}
+      <option value="{{ s }}" {% if s==status %}selected{% endif %}>{{ s }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn" type="submit">Фільтр</button>
+</form>
+
+<table class="data">
+  <thead>
+    <tr>
+      <th>№</th><th>Маршрут</th><th>Виліт</th><th>Приліт</th>
+      <th>Гейт</th><th>ЗПС</th><th>Диспетчер</th><th>Статус</th><th>Дія</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for f in flights %}
+    <tr>
+      <td><a href="{{ url_for('flights.show', flight_id=f.flight_id) }}">{{ f.flight_number }}</a></td>
+      <td>{{ f.from_code }} → {{ f.to_code }}</td>
+      <td>{{ f.scheduled_departure }}</td>
+      <td>{{ f.scheduled_arrival }}</td>
+      <td>{{ f.gate or '—' }}</td>
+      <td>{{ f.runway or '—' }}</td>
+      <td>{{ f.dispatcher or '—' }}</td>
+      <td><span class="badge s-{{ f.status }}">{{ f.status }}</span></td>
+      <td>
+        <form method="post" action="{{ url_for('flights.set_status', flight_id=f.flight_id) }}" class="inline">
+          <select name="status">
+            {% for s in ['scheduled','boarding','departed','in_air','landed','cancelled','delayed'] %}
+              <option value="{{ s }}" {% if s==f.status %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+          <button class="btn sm" type="submit">OK</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

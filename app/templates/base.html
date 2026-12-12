@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Диспетчерська служба аеропорту{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">✈</span>
+    <span>Диспетчерська служба — Бориспіль (KBP)</span>
+  </div>
+  <nav>
+    <a href="{{ url_for('index') }}">Дашборд</a>
+    <a href="{{ url_for('flights.index') }}">Рейси</a>
+    <a href="{{ url_for('aircraft.index') }}">Літаки</a>
+    <a href="{{ url_for('crew.index') }}">Екіпаж</a>
+    <a href="{{ url_for('gates.index') }}">Інфраструктура</a>
+    <a href="{{ url_for('reports.index') }}">Звіти</a>
+  </nav>
+</header>
+
+<main class="container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="flash flash-{{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+  {% block body %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <small>Курсова робота · MySQL · Flask · Docker · 2026</small>
+</footer>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
