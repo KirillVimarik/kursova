@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<style>
+  body { margin: 0; padding: 16px; background: #fff; display: inline-block; }
+  svg { display: block; font-family: "Segoe UI", Arial, sans-serif; }
+  .st { fill: #eef3fb; stroke: #2a5fa6; stroke-width: 2; }
+  .sn { font-family: Consolas, "Courier New", monospace; font-size: 16px; font-weight: bold; fill: #0d2c54; text-anchor: middle; }
+  .sd { font-size: 13px; fill: #555; text-anchor: middle; }
+  .tr { stroke: #333; stroke-width: 1.8; fill: none; marker-end: url(#a); }
+  .ev { font-size: 13px; fill: #333; font-style: italic; }
+</style>
+</head>
+<body>
+<svg width="1090" height="490" viewBox="0 0 1090 490">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#333"/>
+    </marker>
+  </defs>
+
+  <!-- initial state -->
+  <circle cx="40" cy="120" r="10" fill="#333"/>
+  <line class="tr" x1="50" y1="120" x2="88" y2="120"/>
+
+  <!-- states -->
+  <rect class="st" x="90" y="90" width="150" height="60" rx="14"/>
+  <text class="sn" x="165" y="116">scheduled</text><text class="sd" x="165" y="137">заплановано</text>
+  <rect class="st" x="360" y="90" width="150" height="60" rx="14"/>
+  <text class="sn" x="435" y="116">boarding</text><text class="sd" x="435" y="137">посадка</text>
+  <rect class="st" x="630" y="90" width="150" height="60" rx="14"/>
+  <text class="sn" x="705" y="116">departed</text><text class="sd" x="705" y="137">відправлено</text>
+  <rect class="st" x="900" y="90" width="150" height="60" rx="14"/>
+  <text class="sn" x="975" y="116">in_air</text><text class="sd" x="975" y="137">у повітрі</text>
+  <rect class="st" x="900" y="270" width="150" height="60" rx="14"/>
+  <text class="sn" x="975" y="296">landed</text><text class="sd" x="975" y="317">приземлився</text>
+  <rect class="st" x="215" y="270" width="150" height="60" rx="14"/>
+  <text class="sn" x="290" y="296">delayed</text><text class="sd" x="290" y="317">затримано</text>
+  <rect x="90" y="410" width="150" height="60" rx="14" fill="#fdecea" stroke="#c62828" stroke-width="2"/>
+  <text class="sn" x="165" y="436" fill="#8e1b1b">cancelled</text><text class="sd" x="165" y="457">скасовано</text>
+
+  <!-- main flow -->
+  <line class="tr" x1="240" y1="120" x2="358" y2="120"/>
+  <text class="ev" x="299" y="110" text-anchor="middle">старт посадки</text>
+  <line class="tr" x1="510" y1="120" x2="628" y2="120"/>
+  <text class="ev" x="569" y="110" text-anchor="middle">відправлення</text>
+  <line class="tr" x1="780" y1="120" x2="898" y2="120"/>
+  <text class="ev" x="839" y="110" text-anchor="middle">зліт</text>
+  <line class="tr" x1="975" y1="150" x2="975" y2="268"/>
+  <text class="ev" x="987" y="214">приземлення</text>
+
+  <!-- delay -->
+  <line class="tr" x1="195" y1="150" x2="258" y2="268"/>
+  <text class="ev" x="215" y="214" text-anchor="end">затримка</text>
+  <line class="tr" x1="330" y1="270" x2="403" y2="152"/>
+  <text class="ev" x="380" y="214">відновлення</text>
+
+  <!-- cancel -->
+  <line class="tr" x1="125" y1="150" x2="125" y2="408"/>
+  <text class="ev" x="117" y="290" text-anchor="end">скасування</text>
+  <line class="tr" x1="255" y1="330" x2="212" y2="408"/>
+  <text class="ev" x="245" y="378">скасування</text>
+
+  <!-- final states -->
+  <line class="tr" x1="975" y1="330" x2="975" y2="395"/>
+  <circle cx="975" cy="410" r="13" fill="#fff" stroke="#333" stroke-width="2"/>
+  <circle cx="975" cy="410" r="7" fill="#333"/>
+  <line class="tr" x1="90" y1="440" x2="56" y2="440"/>
+  <circle cx="40" cy="440" r="13" fill="#fff" stroke="#333" stroke-width="2"/>
+  <circle cx="40" cy="440" r="7" fill="#333"/>
+
+  <!-- note -->
+  <path d="M430,395 H832 L850,413 V462 H430 Z" fill="#fffde7" stroke="#b28704" stroke-width="1.5"/>
+  <path d="M832,395 V413 H850" fill="none" stroke="#b28704" stroke-width="1.5"/>
+  <text x="446" y="423" font-size="14" fill="#333">Кожна зміна статусу автоматично записується</text>
+  <text x="446" y="446" font-size="14" fill="#333">тригером tr_flight_status_log у dispatcher_log</text>
+</svg>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<style>
+  body { margin: 0; padding: 16px; background: #fff; display: inline-block; }
+  svg { display: block; font-family: "Segoe UI", Arial, sans-serif; }
+  .h { fill: #fff; font-size: 16px; font-weight: bold; text-anchor: middle; }
+  .t { font-size: 14px; fill: #111; }
+  .s { font-size: 13px; fill: #555; text-anchor: middle; }
+  .b { font-size: 15px; font-weight: bold; fill: #222; text-anchor: middle; }
+  .l { font-size: 13px; fill: #333; }
+</style>
+</head>
+<body>
+<svg width="1200" height="705" viewBox="0 0 1200 705">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#444"/>
+    </marker>
+  </defs>
+
+  <!-- users -->
+  <rect x="40" y="15" width="320" height="56" rx="6" fill="#f2f2f2" stroke="#555" stroke-width="1.5"/>
+  <text x="200" y="40" class="b">Диспетчер / оператор</text>
+  <text x="200" y="60" class="s">робота через веб-інтерфейс</text>
+  <rect x="840" y="15" width="320" height="56" rx="6" fill="#f2f2f2" stroke="#555" stroke-width="1.5"/>
+  <text x="1000" y="40" class="b">Розробник / адміністратор</text>
+  <text x="1000" y="60" class="s">супровід БД і розгортання</text>
+  <line x1="200" y1="71" x2="200" y2="108" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="1000" y1="71" x2="1000" y2="108" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- browser -->
+  <rect x="40" y="110" width="320" height="150" rx="8" fill="#dbe9ff" stroke="#1f6feb" stroke-width="2"/>
+  <path d="M40,144 V118 Q40,110 48,110 H352 Q360,110 360,118 V144 Z" fill="#1f6feb"/>
+  <text x="200" y="133" class="h">Клієнт (браузер)</text>
+  <text x="60" y="170" class="t">• HTML5 + CSS3 (темна тема)</text>
+  <text x="60" y="193" class="t">• JavaScript, fetch API</text>
+  <text x="60" y="216" class="t">• автооновлення кожні 30 с</text>
+  <text x="60" y="239" class="t">• http://localhost:8080</text>
+
+  <!-- dbeaver -->
+  <rect x="840" y="110" width="320" height="150" rx="8" fill="#ededed" stroke="#555" stroke-width="2"/>
+  <path d="M840,144 V118 Q840,110 848,110 H1152 Q1160,110 1160,118 V144 Z" fill="#555"/>
+  <text x="1000" y="133" class="h">DBeaver (на хості)</text>
+  <text x="860" y="170" class="t">• підключення до localhost:3307</text>
+  <text x="860" y="193" class="t">• побудова ER-діаграми</text>
+  <text x="860" y="216" class="t">• виконання SQL-запитів</text>
+  <text x="860" y="239" class="t">• адміністрування БД</text>
+
+  <!-- docker host -->
+  <rect x="20" y="320" width="1160" height="370" rx="10" fill="#f3ecff" stroke="#8250df" stroke-width="2"/>
+  <path d="M20,356 V330 Q20,320 30,320 H1170 Q1180,320 1180,330 V356 Z" fill="#8250df"/>
+  <text x="600" y="344" class="h">Docker host: docker-compose (спільна мережа bridge)</text>
+
+  <!-- app container -->
+  <rect x="60" y="390" width="470" height="245" rx="8" fill="#e6f6ea" stroke="#2ea043" stroke-width="2"/>
+  <path d="M60,424 V398 Q60,390 68,390 H522 Q530,390 530,398 V424 Z" fill="#2ea043"/>
+  <text x="295" y="413" class="h">Контейнер app: Flask</text>
+  <text x="80" y="455" class="t">• Python 3.12, Flask 3, PyMySQL</text>
+  <text x="80" y="480" class="t">• Blueprints: flights, aircraft, crew, gates, reports</text>
+  <text x="80" y="505" class="t">• Jinja2-шаблони, статичні файли (CSS, JS)</text>
+  <text x="80" y="530" class="t">• JSON API: /flights/api/active</text>
+  <text x="80" y="555" class="t">• образ python:3.12-slim (Dockerfile)</text>
+  <text x="80" y="580" class="t">• порт 5000 → хост :8080</text>
+  <text x="80" y="605" class="t">• том ./app → /code/app</text>
+
+  <!-- db container -->
+  <rect x="670" y="390" width="470" height="245" rx="8" fill="#fff1e0" stroke="#bf4b00" stroke-width="2"/>
+  <path d="M670,424 V398 Q670,390 678,390 H1132 Q1140,390 1140,398 V424 Z" fill="#bf4b00"/>
+  <text x="905" y="413" class="h">Контейнер db: MySQL 8.0</text>
+  <text x="690" y="455" class="t">• БД airport_dispatch, InnoDB, utf8mb4</text>
+  <text x="690" y="480" class="t">• 13 таблиць у 3НФ, 2 представлення</text>
+  <text x="690" y="505" class="t">• 2 збережені процедури, 1 тригер</text>
+  <text x="690" y="530" class="t">• init.sql → /docker-entrypoint-initdb.d</text>
+  <text x="690" y="555" class="t">• healthcheck: mysqladmin ping</text>
+  <text x="690" y="580" class="t">• порт 3306 → хост :3307</text>
+  <text x="690" y="605" class="t">• том mysql_data (збереження даних)</text>
+
+  <!-- connections -->
+  <line x1="532" y1="512" x2="668" y2="512" stroke="#444" stroke-width="2" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text x="600" y="502" class="l" text-anchor="middle">SQL (PyMySQL)</text>
+  <text x="600" y="532" class="l" text-anchor="middle">db:3306</text>
+  <line x1="200" y1="260" x2="200" y2="388" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+  <text x="212" y="296" class="l">HTTP :8080</text>
+  <line x1="1000" y1="260" x2="1000" y2="388" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+  <text x="1012" y="296" class="l">TCP :3307</text>
+
+  <text x="600" y="668" class="s">app запускається лише після того, як db пройде healthcheck (depends_on: service_healthy)</text>
+</svg>
+</body>
+</html>

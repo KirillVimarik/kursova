@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<style>
+  body { margin: 0; padding: 16px; background: #fff; display: inline-block; }
+  svg { display: block; font-family: "Segoe UI", Arial, sans-serif; }
+  .uc { fill: #eef3fb; stroke: #2a5fa6; stroke-width: 1.8; }
+  .inc { fill: #fff8e1; stroke: #b28704; stroke-width: 1.8; }
+  .ut { font-size: 15px; fill: #111; text-anchor: middle; }
+  .assoc { stroke: #444; stroke-width: 1.4; }
+  .actor { stroke: #222; stroke-width: 2.2; fill: none; }
+  .an { font-size: 16px; font-weight: bold; text-anchor: middle; }
+  .st { font-size: 12px; fill: #8a6d00; text-anchor: middle; font-style: italic; }
+</style>
+</head>
+<body>
+<svg width="1100" height="720" viewBox="0 0 1100 720">
+  <defs>
+    <marker id="open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto">
+      <path d="M1,1 L11,6 L1,11" fill="none" stroke="#8a6d00" stroke-width="1.6"/>
+    </marker>
+  </defs>
+
+  <rect x="230" y="20" width="650" height="680" rx="8" fill="#f9fbfe" stroke="#2a5fa6" stroke-width="2"/>
+  <text x="555" y="52" text-anchor="middle" font-size="17" font-weight="bold" fill="#0d2c54">АІС «Диспетчерська служба аеропорту»</text>
+
+  <!-- associations: dispatcher -->
+  <g class="assoc">
+    <line x1="132" y1="338" x2="250" y2="105"/>
+    <line x1="132" y1="338" x2="250" y2="180"/>
+    <line x1="132" y1="338" x2="250" y2="255"/>
+    <line x1="132" y1="338" x2="250" y2="330"/>
+    <line x1="132" y1="338" x2="250" y2="405"/>
+    <line x1="132" y1="338" x2="250" y2="480"/>
+    <line x1="132" y1="338" x2="250" y2="555"/>
+  </g>
+  <!-- associations: administrator -->
+  <g class="assoc">
+    <line x1="968" y1="338" x2="862" y2="105"/>
+    <line x1="968" y1="338" x2="862" y2="180"/>
+    <line x1="968" y1="338" x2="862" y2="555"/>
+    <line x1="968" y1="338" x2="862" y2="630"/>
+  </g>
+
+  <!-- dispatcher use cases -->
+  <ellipse class="uc" cx="400" cy="105" rx="150" ry="27"/><text class="ut" x="400" y="110">Переглядати активні рейси</text>
+  <ellipse class="uc" cx="400" cy="180" rx="150" ry="27"/><text class="ut" x="400" y="185">Переглядати розклад рейсів</text>
+  <ellipse class="uc" cx="400" cy="255" rx="150" ry="27"/><text class="ut" x="400" y="260">Створювати рейс</text>
+  <ellipse class="uc" cx="400" cy="330" rx="150" ry="27"/><text class="ut" x="400" y="335">Змінювати статус рейсу</text>
+  <ellipse class="uc" cx="400" cy="405" rx="150" ry="27"/><text class="ut" x="400" y="410">Призначати гейт і ЗПС</text>
+  <ellipse class="uc" cx="400" cy="480" rx="150" ry="27"/><text class="ut" x="400" y="485">Переглядати екіпаж і пасажирів</text>
+  <ellipse class="uc" cx="400" cy="555" rx="150" ry="27"/><text class="ut" x="400" y="560">Формувати звіти</text>
+
+  <!-- included (automatic) use cases -->
+  <ellipse class="inc" cx="740" cy="330" rx="122" ry="27"/><text class="ut" x="740" y="335" font-size="14">Журналювати зміну (тригер)</text>
+  <ellipse class="inc" cx="740" cy="405" rx="122" ry="27"/><text class="ut" x="740" y="410" font-size="14">Перевірити гейт (процедура)</text>
+  <line x1="550" y1="330" x2="617" y2="330" stroke="#8a6d00" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#open)"/>
+  <text class="st" x="584" y="321">«include»</text>
+  <line x1="550" y1="405" x2="617" y2="405" stroke="#8a6d00" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#open)"/>
+  <text class="st" x="584" y="396">«include»</text>
+
+  <!-- administrator use cases -->
+  <ellipse class="uc" cx="740" cy="105" rx="122" ry="27"/><text class="ut" x="740" y="110">Керувати довідниками</text>
+  <ellipse class="uc" cx="740" cy="180" rx="122" ry="27"/><text class="ut" x="740" y="185">Керувати інфраструктурою</text>
+  <ellipse class="uc" cx="740" cy="555" rx="122" ry="27"/><text class="ut" x="740" y="560" font-size="14">Розгортати систему (Docker)</text>
+  <ellipse class="uc" cx="740" cy="630" rx="122" ry="27"/><text class="ut" x="740" y="635">Резервне копіювання БД</text>
+
+  <!-- actors -->
+  <g transform="translate(110,300)">
+    <circle class="actor" cx="0" cy="0" r="18"/>
+    <line class="actor" x1="0" y1="18" x2="0" y2="75"/>
+    <line class="actor" x1="-32" y1="38" x2="32" y2="38"/>
+    <line class="actor" x1="0" y1="75" x2="-26" y2="120"/>
+    <line class="actor" x1="0" y1="75" x2="26" y2="120"/>
+    <text class="an" x="0" y="146">Диспетчер</text>
+  </g>
+  <g transform="translate(990,300)">
+    <circle class="actor" cx="0" cy="0" r="18"/>
+    <line class="actor" x1="0" y1="18" x2="0" y2="75"/>
+    <line class="actor" x1="-32" y1="38" x2="32" y2="38"/>
+    <line class="actor" x1="0" y1="75" x2="-26" y2="120"/>
+    <line class="actor" x1="0" y1="75" x2="26" y2="120"/>
+    <text class="an" x="0" y="146">Адміністратор</text>
+  </g>
+</svg>
+</body>
+</html>

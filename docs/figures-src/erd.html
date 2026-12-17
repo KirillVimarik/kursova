@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<style>
+  body { margin: 0; padding: 16px; background: #fff; display: inline-block; }
+  svg { display: block; font-family: "Segoe UI", Arial, sans-serif; }
+</style>
+</head>
+<body>
+<svg id="erd" width="975" height="1275" viewBox="0 0 975 1275"></svg>
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const svg = document.getElementById('erd');
+function el(tag, attrs, text) {
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (text != null) n.textContent = text;
+  svg.appendChild(n);
+  return n;
+}
+
+const TH = 30, RH = 21;
+const TABLES = {
+  aircraft: [15, 20, 270, [['PK','aircraft_id','INT'],['','registration','VARCHAR(10)'],['','model','VARCHAR(60)'],['','manufacturer','VARCHAR(60)'],['FK','airline_id','INT'],['','seats_total','SMALLINT'],['','max_range_km','INT'],['','status','ENUM'],['','year_built','SMALLINT']]],
+  airline: [15, 300, 270, [['PK','airline_id','INT'],['','name','VARCHAR(100)'],['','iata_code','CHAR(2)'],['','icao_code','CHAR(3)'],['','country','VARCHAR(80)'],['','headquarters','VARCHAR(120)'],['','founded_year','SMALLINT']]],
+  crew: [15, 540, 270, [['PK','crew_id','INT'],['','first_name','VARCHAR(50)'],['','last_name','VARCHAR(50)'],['','role','ENUM'],['','license_number','VARCHAR(20)'],['FK','airline_id','INT']]],
+  passenger: [15, 770, 270, [['PK','passenger_id','INT'],['','first_name','VARCHAR(50)'],['','last_name','VARCHAR(50)'],['','passport_no','VARCHAR(20)'],['','birth_date','DATE'],['','citizenship','VARCHAR(80)']]],
+  flight: [345, 20, 270, [['PK','flight_id','INT'],['','flight_number','VARCHAR(10)'],['FK','aircraft_id','INT'],['FK','departure_airport_id','INT'],['FK','arrival_airport_id','INT'],['','scheduled_departure','DATETIME'],['','scheduled_arrival','DATETIME'],['','actual_departure','DATETIME'],['','actual_arrival','DATETIME'],['FK','gate_id','INT'],['FK','runway_id','INT'],['FK','dispatcher_id','INT'],['','status','ENUM']]],
+  flight_crew: [345, 582, 200, [['PF','flight_id','INT'],['PF','crew_id','INT']]],
+  booking: [345, 760, 270, [['PK','booking_id','INT'],['FK','flight_id','INT'],['FK','passenger_id','INT'],['','seat','VARCHAR(4)'],['','price','DECIMAL(10,2)'],['','booked_at','DATETIME'],['','class','ENUM']]],
+  airport: [690, 20, 270, [['PK','airport_id','INT'],['','iata_code','CHAR(3)'],['','icao_code','CHAR(4)'],['','name','VARCHAR(150)'],['','city','VARCHAR(80)'],['','country','VARCHAR(80)'],['','timezone','VARCHAR(40)']]],
+  weather: [690, 250, 270, [['PK','weather_id','INT'],['FK','airport_id','INT'],['','observed_at','DATETIME'],['','temp_c','DECIMAL(4,1)'],['','wind_speed','DECIMAL(5,1)'],['','wind_dir','SMALLINT'],['','visibility_m','INT'],['','conditions','ENUM']]],
+  gate: [690, 500, 270, [['PK','gate_id','INT'],['','terminal','CHAR(1)'],['','number','VARCHAR(4)'],['','status','ENUM']]],
+  runway: [690, 660, 270, [['PK','runway_id','INT'],['','designation','VARCHAR(6)'],['','length_m','SMALLINT'],['','width_m','SMALLINT'],['','surface','ENUM'],['','status','ENUM']]],
+  dispatcher: [690, 865, 270, [['PK','dispatcher_id','INT'],['','first_name','VARCHAR(50)'],['','last_name','VARCHAR(50)'],['','license_number','VARCHAR(20)'],['','specialization','ENUM'],['','shift','ENUM'],['','hired_at','DATE']]],
+  dispatcher_log: [690, 1095, 270, [['PK','log_id','INT'],['FK','dispatcher_id','INT'],['FK','flight_id','INT'],['','action','VARCHAR(40)'],['','notes','TEXT'],['','occurred_at','DATETIME']]],
+};
+const BADGE = { PK: '#2a5fa6', FK: '#d9730d', PF: '#7b4fbf' };
+
+// relationships first so boxes are drawn on top
+const LINES = [
+  ['M150,247 V300', [160,264,'N'], [160,294,'1']],
+  ['M150,540 V485', [160,533,'N'], [160,502,'1']],
+  ['M345,100 H285', [335,93,'N'], [295,93,'1']],
+  ['M445,582 V331', [455,575,'N'], [455,350,'1']],
+  ['M345,622 H285', [335,615,'N'], [295,615,'1']],
+  ['M585,760 V331', [595,753,'N'], [595,350,'1']],
+  ['M345,852 H285', [335,845,'N'], [295,845,'1']],
+  ['M615,90 H690', [625,83,'N'], [680,83,'1']],
+  ['M615,135 H690', [625,128,'N'], [680,128,'1']],
+  ['M825,250 V205', [835,243,'N'], [835,222,'1']],
+  ['M615,200 H672 V561 H690', [625,193,'N'], [683,554,'1']],
+  ['M615,240 H657 V742 H690', [625,233,'N'], [683,735,'1']],
+  ['M615,280 H642 V957 H690', [625,273,'N'], [683,950,'1']],
+  ['M825,1095 V1050', [835,1088,'N'], [835,1067,'1']],
+  ['M690,1177 H627 V318 H615', [680,1170,'N'], [621,311,'1']],
+];
+for (const [d, n, one] of LINES) {
+  el('path', { d, fill: 'none', stroke: '#555', 'stroke-width': 1.6 });
+  el('text', { x: n[0], y: n[1], 'font-size': 13, 'font-weight': 'bold', fill: '#d9730d', 'text-anchor': 'middle' }, n[2]);
+  el('text', { x: one[0], y: one[1], 'font-size': 13, 'font-weight': 'bold', fill: '#2a5fa6', 'text-anchor': 'middle' }, one[2]);
+}
+el('text', { x: 652, y: 106, 'font-size': 11, fill: '#666', 'text-anchor': 'middle' }, 'виліт');
+el('text', { x: 652, y: 151, 'font-size': 11, fill: '#666', 'text-anchor': 'middle' }, 'приліт');
+
+for (const name in TABLES) {
+  const [x, y, w, cols] = TABLES[name];
+  const h = TH + cols.length * RH + 8;
+  el('rect', { x, y, width: w, height: h, rx: 5, fill: '#f5f8fc', stroke: '#2a5fa6', 'stroke-width': 1.5 });
+  el('path', { d: `M${x},${y + TH} V${y + 5} Q${x},${y} ${x + 5},${y} H${x + w - 5} Q${x + w},${y} ${x + w},${y + 5} V${y + TH} Z`, fill: '#2a5fa6' });
+  el('text', { x: x + w / 2, y: y + 20, 'text-anchor': 'middle', fill: '#fff', 'font-size': 14, 'font-weight': 'bold' }, name);
+  cols.forEach(([tag, col, type], i) => {
+    const top = y + TH + 4 + i * RH, base = top + 15;
+    if (tag) {
+      el('rect', { x: x + 8, y: top + 3, width: 24, height: 15, rx: 3, fill: BADGE[tag] });
+      el('text', { x: x + 20, y: top + 14, 'text-anchor': 'middle', fill: '#fff', 'font-size': 9.5, 'font-weight': 'bold' }, tag);
+    }
+    el('text', { x: x + 40, y: base, 'font-size': 13, fill: tag === 'PK' || tag === 'PF' ? '#0d2c54' : '#111',
+                 'font-weight': tag === 'PK' || tag === 'PF' ? 'bold' : 'normal' }, col);
+    el('text', { x: x + w - 10, y: base, 'text-anchor': 'end', 'font-size': 12, fill: '#6a737d' }, type);
+  });
+}
+
+// legend
+const lx = 15, ly = 990;
+el('rect', { x: lx, y: ly, width: 270, height: 140, rx: 5, fill: '#fff', stroke: '#bbb' });
+el('text', { x: lx + 12, y: ly + 24, 'font-size': 14, 'font-weight': 'bold' }, 'Умовні позначення');
+[['PK', 'первинний ключ'], ['FK', 'зовнішній ключ'], ['PF', 'первинний і зовнішній ключ']].forEach(([tag, txt], i) => {
+  const ty = ly + 38 + i * 24;
+  el('rect', { x: lx + 12, y: ty, width: 24, height: 15, rx: 3, fill: BADGE[tag] });
+  el('text', { x: lx + 24, y: ty + 11, 'text-anchor': 'middle', fill: '#fff', 'font-size': 9.5, 'font-weight': 'bold' }, tag);
+  el('text', { x: lx + 46, y: ty + 12, 'font-size': 13 }, txt);
+});
+el('path', { d: `M${lx + 14},${ly + 118} H${lx + 74}`, stroke: '#555', 'stroke-width': 1.6 });
+el('text', { x: lx + 20, y: ly + 113, 'font-size': 12, 'font-weight': 'bold', fill: '#2a5fa6' }, '1');
+el('text', { x: lx + 64, y: ly + 113, 'font-size': 12, 'font-weight': 'bold', fill: '#d9730d' }, 'N');
+el('text', { x: lx + 84, y: ly + 122, 'font-size': 13 }, 'зв’язок «один-до-багатьох»');
+</script>
+</body>
+</html>

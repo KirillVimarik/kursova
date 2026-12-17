@@ -6,3 +6,4 @@ __pycache__/
 .vscode/
 *.log
 mysql_data/
+docs/figures-src/code-*.html

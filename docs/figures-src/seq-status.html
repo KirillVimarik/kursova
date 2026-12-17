@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<style>
+  body { margin: 0; padding: 16px; background: #fff; display: inline-block; }
+  svg { display: block; font-family: "Segoe UI", Arial, sans-serif; }
+  .hd { fill: #eef3fb; stroke: #2a5fa6; stroke-width: 2; }
+  .hn { font-size: 15px; font-weight: bold; text-anchor: middle; fill: #0d2c54; }
+  .hs { font-size: 12px; text-anchor: middle; fill: #555; }
+  .life { stroke: #9aa; stroke-width: 1.4; stroke-dasharray: 6 5; }
+  .act { fill: #fff; stroke: #2a5fa6; stroke-width: 1.6; }
+  .msg { stroke: #222; stroke-width: 1.6; marker-end: url(#a); }
+  .ret { stroke: #555; stroke-width: 1.4; stroke-dasharray: 7 5; marker-end: url(#o); }
+  .ml { font-size: 14px; text-anchor: middle; fill: #111; }
+  .no { font-size: 12px; font-weight: bold; fill: #2a5fa6; }
+</style>
+</head>
+<body>
+<svg id="seq" width="1190" height="715" viewBox="0 0 1190 715">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#222"/>
+    </marker>
+    <marker id="o" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto">
+      <path d="M1,1 L11,6 L1,11" fill="none" stroke="#555" stroke-width="1.5"/>
+    </marker>
+  </defs>
+</svg>
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const svg = document.getElementById('seq');
+function el(tag, attrs, text) {
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (text != null) n.textContent = text;
+  svg.appendChild(n);
+  return n;
+}
+
+const P = [
+  { x: 75 },
+  { x: 255, name: 'Браузер', sub: 'HTML + JS' },
+  { x: 465, name: 'Flask', sub: 'routes/flights.py' },
+  { x: 680, name: 'MySQL', sub: 'таблиця flight' },
+  { x: 890, name: 'Тригер', sub: 'tr_flight_status_log' },
+  { x: 1085, name: 'dispatcher_log', sub: 'журнал дій' },
+];
+const BOTTOM = 700;
+
+// actor
+const a = P[0].x;
+el('circle', { cx: a, cy: 24, r: 11, fill: 'none', stroke: '#222', 'stroke-width': 2 });
+el('path', { d: `M${a},35 V58 M${a - 16},44 H${a + 16} M${a},58 L${a - 13},76 M${a},58 L${a + 13},76`, stroke: '#222', 'stroke-width': 2, fill: 'none' });
+el('text', { x: a, y: 94, class: 'hn' }, 'Диспетчер');
+el('line', { x1: a, y1: 102, x2: a, y2: BOTTOM, class: 'life' });
+
+for (const p of P.slice(1)) {
+  el('rect', { x: p.x - 85, y: 12, width: 170, height: 56, rx: 6, class: 'hd' });
+  el('text', { x: p.x, y: 36, class: 'hn' }, p.name);
+  el('text', { x: p.x, y: 55, class: 'hs' }, p.sub);
+  el('line', { x1: p.x, y1: 68, x2: p.x, y2: BOTTOM, class: 'life' });
+}
+
+// activation bars [participant, from, to]
+for (const [i, y1, y2] of [[2, 162, 448], [2, 477, 628], [3, 207, 403], [3, 522, 583], [4, 252, 358], [5, 297, 353]]) {
+  el('rect', { x: P[i].x - 6, y: y1, width: 12, height: y2 - y1, class: 'act' });
+}
+
+// messages [from, to, y, label, isReturn]
+const M = [
+  [0, 1, 125, 'обирає новий статус'],
+  [1, 2, 170, 'POST /flights/{id}/status'],
+  [2, 3, 215, 'UPDATE flight SET status'],
+  [3, 4, 260, 'AFTER UPDATE ON flight'],
+  [4, 5, 305, 'INSERT у журнал'],
+  [5, 4, 350, 'OK', true],
+  [3, 2, 395, '1 row affected, COMMIT', true],
+  [2, 1, 440, '302 Redirect + flash', true],
+  [1, 2, 485, 'GET /flights'],
+  [2, 3, 530, 'SELECT v_flight_schedule'],
+  [3, 2, 575, 'рядки розкладу', true],
+  [2, 1, 620, '200 OK (HTML)', true],
+  [1, 0, 665, 'оновлений список', true],
+];
+const off = i => (i >= 2 ? 6 : 0);
+M.forEach(([f, t, y, label, ret], k) => {
+  const dir = Math.sign(P[t].x - P[f].x);
+  const x1 = P[f].x + dir * off(f), x2 = P[t].x - dir * off(t);
+  el('line', { x1, y1: y, x2: x2 - dir * 1, y2: y, class: ret ? 'ret' : 'msg' });
+  el('text', { x: (x1 + x2) / 2, y: y - 7, class: 'ml' }, `${k + 1}. ${label}`);
+});
+</script>
+</body>
+</html>
